@@ -1,25 +1,28 @@
-# Ülke Fetih Etmece v2.0
+# Ülke Fetih Etmece v3.0
 
-Tarayıcıda çalışan genişletilmiş oynanabilir prototip. Kurulum ve kütüphane gerektirmez.
+Bu sürüm, konuşmada tasarlanan oyunun daha kapsamlı tek oyunculu tarayıcı prototipidir.
 
 ## Çalıştırma
-1. ZIP'i çıkar.
-2. `index.html` dosyasını tarayıcıda aç.
-3. Ülke adı, para birimi, renk ve yönetim biçimini seç.
-4. Haritada başlangıç bölgesine tıkla.
+`index.html` dosyasını tarayıcıda açın. Ülke ayarlarını yapın ve haritada başlangıç bölgesine tıklayın. Kurulum veya ek kütüphane gerekmez.
 
-## v2.0 içeriği
-- Front Wars tarzına yaklaştırılmış, düzensiz şekilli çok kıtalı bölge haritası (gerçek ülke sınırları yok).
-- Başlangıçta 10 bölge, 50 nüfus, çiftlik, kışla ve 5 asker.
-- Ülke adı, para birimi, renk ve yönetim biçimi seçimi.
-- Krallık / Bakanlar / Valilikler arasında oyun içi yönetim değişimi.
-- Demir, odun, altın, gümüş, zümrüt, petrol kaynakları ve takas.
-- Yerleşim, çiftlik, maden fabrikası, kışla, okul ve ibadethane.
-- Yerleşim nüfus artışı, çiftlik yiyecek üretimi, maden üretimi.
-- Asker yetiştirme, savunma, komşu bölgeyi fethetme ve ayrı yağma komutu.
-- Hazır diplomasi komutları: haraç, ticaret, ateşkes, himaye, savaş, kaynak gönderme.
-- Yüzey / yer altı görünümü, yakınlaştırma, hız ve duraklatma.
-- Basit rakip ülke davranışı.
+## Bu prototipte bulunan sistemler
+- Düzensiz çokgen bölgelerden oluşan çok kıtalı harita; gerçek ülke sınırları yok.
+- Ülke adı, para birimi, ülke rengi, bayrak rengi ve yönetim seçimi.
+- Başlangıçta 10 bölge; yerleşim, çiftlik, kışla ve asker.
+- 6 kaynak: demir, odun, altın, gümüş, zümrüt, petrol; başlangıç stokları ve takas oranları.
+- Yerleşim nüfus artışı, köy/şehir kapasitesi, çiftlik, fabrika ve iş gücü eşiği.
+- İnşaat: yerleşim, çiftlik, maden fabrikası, kışla, okul, ibadethane, yol.
+- Kara bölgesi fethetme ve ayrı yağma seçeneği; korunan yapıların korunması ve dünya suçu tepkisi için soyut seçenek.
+- Asker, paralı asker, tank, uçak, gemi ve taşıyıcı birimlerinin temel üretim temsili.
+- Kaynak ve dış ticaret komutları; hazır diplomasi metinleri.
+- Krallık, bakanlar, valilik yönetimi; geçişte 5 saniye üretim/inşaat duraklaması.
+- Himaye, haraç, ateşkes, dostluk, ittifak, koloni, savaş ve teslimiyet komutları.
+- Okul/araştırma tabanlı radar, hava savunması, sanayi ve para istikrarı seçenekleri.
+- Yüzey, maden ve su görünümleri; yakınlaştırma, hız, duraklatma.
+- Tarayıcıda yerel kayıt/yükleme.
 
-## Henüz tam uygulanmayanlar
-Bu sürüm tam oyun değil, gelişmiş prototiptir. Harita kıta biçimlerinden esinlenen kurgusal bir haritadır; gerçek dünyanın birebir coğrafi haritası değildir. Çevrim içi çok oyunculu, sunucu, kapsamlı yapay zekâ, gerçek diplomatik karar ağacı, bağlı vilayetlerin tüm hak ve sorumlulukları, detaylı savaş/araç sistemleri ve kayıt sistemi sonraki sürümlerde geliştirilecektir.
+## Henüz tamamlanmayan / sonraki geliştirme aşamaları
+Bu dosya tam çevrim içi oyun değildir; çevrim içi 2–6 oyuncu, oda kodu, sunucu, gerçek oyuncu bağlantısı, takım arkadaşının devralması ve kalıcı çok oyunculu dünya için sunucu altyapısı gerekir.
+Harita şu anda gerçek dünya kıtalarının birebir coğrafi verisi değildir; kurgusal, organik kıta biçimli bir prototiptir.
+Ayrıntılı gemi rotaları, gerçek zamanlı filo komutları, yakıt tüketiminin tüm oranları, deniz petrol arama, mayın ve özel askerî ürünlerin tüm ayrıntıları, gerçek döviz piyasası modeli, tam bağlı vilayet/koloni yönetimi, isyan ve bağımsızlık savaşları, gelişmiş bot stratejisi ve tüm diplomatik kabul/ret sonuçları sonraki sürümlerde tamamlanacaktır.
+Bazı diplomasi ve ticaret eylemleri şu an arayüz/temel prototip seviyesindedir; gerçek çok oyunculu müzakere simülasyonu değildir.
