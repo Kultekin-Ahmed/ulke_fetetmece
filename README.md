@@ -9,7 +9,7 @@ Tarayıcıda çalışan genişletilmiş oynanabilir prototip. Kurulum ve kütüp
 4. Haritada başlangıç bölgesine tıkla.
 
 ## v2.0 içeriği
-- Çok kıtalı, kurgusal bölge haritası (gerçek ülke sınırları yok).
+- Front Wars tarzına yaklaştırılmış, düzensiz şekilli çok kıtalı bölge haritası (gerçek ülke sınırları yok).
 - Başlangıçta 10 bölge, 50 nüfus, çiftlik, kışla ve 5 asker.
 - Ülke adı, para birimi, renk ve yönetim biçimi seçimi.
 - Krallık / Bakanlar / Valilikler arasında oyun içi yönetim değişimi.
