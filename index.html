@@ -1,127 +1,78 @@
-<!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ülke Fetih Etmece — İlk Sürüm</title>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ülke Fetih Etmece v2</title>
 <style>
-:root{--bg:#101923;--panel:#192735;--panel2:#223547;--text:#edf4f7;--muted:#a9bac4;--accent:#e6bd65}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,Arial}
-header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:#14212d;border-bottom:1px solid #34495a;flex-wrap:wrap}
-h1{font-size:19px;margin:0}button,select,input{font:inherit;color:inherit;background:var(--panel2);border:1px solid #486174;border-radius:8px;padding:8px 10px}
-button{cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}
-#resources{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#263a4b;padding:6px 9px;border-radius:7px;font-size:13px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;padding:12px;max-width:1500px;margin:auto}
-#mapwrap{position:relative;background:#142b38;border:1px solid #3b5666;border-radius:12px;overflow:hidden;min-height:570px}
-#map{width:100%;height:100%;min-height:570px;display:block;background:#183746}
-aside{display:flex;flex-direction:column;gap:10px}.panel{background:var(--panel);border:1px solid #344b5d;border-radius:10px;padding:12px}
-.panel h2{font-size:15px;margin:0 0 9px;color:var(--accent)}.panel p{margin:6px 0;color:var(--muted);font-size:13px;line-height:1.45}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.actions button{font-size:13px;min-height:42px}
-#log{height:125px;overflow:auto;font-size:12px;color:var(--muted);line-height:1.5}
-#setup{position:fixed;inset:0;background:#07111ddd;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
-#setup .card{width:min(440px,100%);background:var(--panel);border:1px solid #496174;border-radius:14px;padding:22px}
-#setup h2{margin-top:0}#setup label{display:block;margin:12px 0 5px;color:var(--muted);font-size:13px}
-#setup input{width:100%}#setup .row{display:flex;gap:8px}#setup .row>*{flex:1}
-#setup button.primary{background:#80612c;border-color:#d9b35d;margin-top:16px;width:100%;font-weight:700}
-.hint{font-size:12px;color:var(--muted)}.toolbar{display:flex;gap:6px;flex-wrap:wrap}
-svg text{font-family:system-ui;pointer-events:none}.territory{stroke:#b5c8cb;stroke-width:2;cursor:pointer;transition:fill .15s}.territory:hover{stroke:#fff;stroke-width:4}.territory.selected{stroke:#ffe08a;stroke-width:5}
-@media(max-width:850px){main{grid-template-columns:1fr}#mapwrap{min-height:440px}#map{min-height:440px}}
-</style>
-</head>
-<body>
-<div id="setup"><div class="card">
-<h2>Ülke Fetih Etmece</h2><p>İlk oynanabilir prototip — ülkeni kur ve haritada genişle.</p>
-<label>Ülke adı</label><input id="countryName" maxlength="22" value="Yeni Krallık">
-<div class="row"><div><label>Para birimi</label><input id="currencyName" maxlength="16" value="Lira"></div><div><label>Ülke rengi</label><input id="countryColor" type="color" value="#3478bd" style="height:40px"></div></div>
-<label>Bayrak rengi (şimdilik basit renk seçimi)</label><input id="flagColor" type="color" value="#d64b4b" style="height:40px">
-<p class="hint">Haritada istediğin başlangıç bölgesine tıklayarak başlarsın. Başlangıç bölgen ve ona bağlı 9 komşu bölge senin olur.</p>
-<button class="primary" id="begin">Haritaya geç</button>
-</div></div>
-<header><h1>🌍 Ülke Fetih Etmece <span class="hint">/ İlk Sürüm</span></h1><div id="resources"></div><div class="toolbar">
-<button id="pause">⏸ Duraklat</button><button id="speed">Hız: 1×</button><button id="view">⛏ Yer altı haritası</button>
-</div></header>
-<main>
-<section id="mapwrap"><svg id="map" viewBox="0 0 900 600" role="img" aria-label="Oyun haritası"></svg></section>
-<aside>
-<div class="panel"><h2>Seçili bölge</h2><div id="details"><p>Başlamak için haritadan bir bölge seç.</p></div></div>
-<div class="panel"><h2>İnşaat ve yönetim</h2><div class="actions">
-<button data-build="settlement">🏘 Yerleşim kur<br><small>20 O, 10 D</small></button>
-<button data-build="farm">🌾 Çiftlik kur<br><small>15 O, 5 D</small></button>
-<button data-build="factory">🏭 Maden fabrikası<br><small>20 A, 20 D, 20 G</small></button>
-<button data-build="barracks">🛡 Kışla kur<br><small>15 O, 20 D</small></button>
-<button id="recruit">⚔ Asker yetiştir<br><small>20 A, 20 D</small></button>
-<button id="conquer">🚩 Komşu bölgeyi ele geçir<br><small>1 asker gerekir</small></button>
-</div><p class="hint">İnşaat için kendi bölgelerinden birini seç. Fetih için kendi bölgenin sınırındaki boş veya rakip bölgeyi seç.</p></div>
-<div class="panel"><h2>Nasıl oynanır?</h2><p>• Haritada bir bölgeye tıkla.</p><p>• Yerleşim kurarak nüfusunu artır.</p><p>• Çiftlikler her 10 saniyede yiyecek üretir.</p><p>• Asker yetiştir ve komşu bölgeleri ele geçir.</p><p>• Yer altı görünümünde maden yataklarını görürsün. Fabrikayı madenli kendi bölgen üzerine kur.</p></div>
-<div class="panel"><h2>Olaylar</h2><div id="log">Oyun hazır. Başlangıç bölgeni seç.</div></div>
-</aside>
-</main>
+:root{--bg:#0d1722;--p:#192a3a;--p2:#243b50;--line:#3b566c;--txt:#edf4f7;--muted:#a9bbc7;--gold:#e7c16f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui}header{padding:10px 14px;background:#122131;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:19px;margin:0}button,input,select{font:inherit;color:inherit;background:var(--p2);border:1px solid #49657b;border-radius:8px;padding:8px}button{cursor:pointer}button:hover{border-color:var(--gold)}#stats{display:flex;gap:5px;flex:1;flex-wrap:wrap}.stat{background:#20364a;padding:6px 8px;border-radius:7px;font-size:12px}
+main{max-width:1550px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px}#mapbox{position:relative;background:#123142;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:630px}svg{width:100%;height:100%;min-height:630px;display:block}aside{display:flex;flex-direction:column;gap:9px}.panel{background:var(--p);border:1px solid var(--line);border-radius:10px;padding:11px}.panel h2{font-size:14px;color:var(--gold);margin:0 0 8px}.panel p{font-size:12px;color:var(--muted);line-height:1.45;margin:5px 0}.bar{position:absolute;top:9px;left:9px;display:flex;gap:5px;flex-wrap:wrap}.bar button{font-size:12px;background:#102433eF}.tabs,.actions{display:flex;gap:5px;flex-wrap:wrap}.tabs button,.actions button{font-size:12px;flex:1;min-width:90px}.tabs .active{background:#765927;border-color:var(--gold)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.grid button{font-size:12px;min-height:43px}#log{height:110px;overflow:auto;font-size:11px;color:var(--muted);line-height:1.5}#setup{position:fixed;inset:0;background:#07111eee;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px}.card{width:min(500px,100%);background:var(--p);border:1px solid var(--line);border-radius:14px;padding:20px}.card label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}.card input,.card select{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.primary{width:100%;margin-top:14px;background:#765927;border-color:var(--gold);font-weight:bold}.small{font-size:11px;color:var(--muted)}.tile{stroke:#c0d0cf;stroke-width:1.4;cursor:pointer}.tile:hover{stroke:#fff;stroke-width:3}.tile.sel{stroke:#ffe08a;stroke-width:4}#toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#20384c;border:1px solid var(--gold);padding:9px 14px;border-radius:8px;display:none;z-index:8}
+@media(max-width:900px){main{grid-template-columns:1fr}#mapbox,svg{min-height:480px}}
+</style></head><body>
+<div id="setup"><div class="card"><h2>🌍 Ülke Fetih Etmece <span class="small">v2.0</span></h2><p class="small">Geliştirilmiş ilk prototip. Ülkeni kur, haritada başlangıç noktanı seç.</p>
+<div class="two"><div><label>Ülke adı</label><input id="nm" value="Anadolu Krallığı" maxlength="24"></div><div><label>Para birimi</label><input id="cur" value="Lira" maxlength="16"></div><div><label>Ülke rengi</label><input id="col" type="color" value="#397bb8"></div><div><label>Bayrak rengi</label><input id="flag" type="color" value="#d64b4b"></div></div>
+<label>Yönetim biçimi</label><select id="gov"><option value="king">Krallık — gelişmiş</option><option value="cabinet">Bakanlar — normal</option><option value="province">Valilikler — kolay</option></select>
+<label>Rakip davranışı</label><select id="ai"><option value="normal">Normal</option><option value="peace">Barışçıl</option><option value="active">Rekabetçi</option></select>
+<p class="small">Kurgusal kıta haritasında gerçek ülke sınırları yoktur. Başlangıçta seçtiğin bölge ve çevresindeki 9 bölge senin olur.</p><button class="primary" id="go">Haritaya geç ve başlangıç bölgesi seç</button></div></div>
+<header><div><h1>🌍 Ülke Fetih Etmece <span class="small">v2.0</span></h1><div class="small" id="country"></div></div><div id="stats"></div><button id="pause">⏸ Duraklat</button><button id="speed">Hız 1×</button></header>
+<main><section id="mapbox"><div class="bar"><button id="surface">🌍 Yüzey</button><button id="mineview">⛏ Madenler</button><button id="zin">＋</button><button id="zout">－</button><button id="zreset">Sığdır</button></div><svg id="map" viewBox="0 0 1000 650"></svg></section>
+<aside><div class="panel"><h2>📍 Bölge bilgisi</h2><div id="info"><p>Haritadan bir bölge seç.</p></div></div>
+<div class="panel"><div class="tabs"><button class="active" data-tab="build">İnşaat</button><button data-tab="eco">Ekonomi</button><button data-tab="army">Ordu</button><button data-tab="dip">Diplomasi</button><button data-tab="gov">Yönetim</button></div><div id="content"></div></div>
+<div class="panel"><h2>📜 Olaylar</h2><div id="log"></div></div>
+<div class="panel"><h2>ℹ️ Nasıl oynanır?</h2><p>Kendi boş bölgeni seçip bina kur. Sınırına komşu bağımsız veya rakip bölgeyi askerle fethet. Maden fabrikası seçili bölgenin yatağındaki kaynağı üretir.</p><p>Yerleşim her 5 saniyede +10 nüfus verir. Yönetim değişiminde üretim ve inşaat 5 saniye durur; savaş ve savunma sürer.</p></div></aside></main><div id="toast"></div>
 <script>
-const NS="http://www.w3.org/2000/svg";
-const svg=document.getElementById('map');
-const cols=10,rows=7,cellW=90,cellH=82;
-let tiles=[],selected=null,started=false,paused=false,speed=1,underground=false;
-let state={name:"Yeni Krallık",currency:"Lira",color:"#3478bd",flag:"#d64b4b",D:80,O:80,A:40,G:40,Z:20,P:20,pop:0,army:0,food:0,turn:0};
-const deposits=["D","O","A","G","Z","P"];
-function log(s){let el=document.getElementById('log');el.innerHTML=s+"<br>"+el.innerHTML}
-function neighbors(id){let t=tiles[id];return tiles.filter(q=>Math.abs(q.x-t.x)+Math.abs(q.y-t.y)===1)}
-function makeMap(){
-  let id=0;
-  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-    // organic-looking omissions create coastlines and irregular geography
-    if((x<2&&y<2)||(x>7&&y>4)||(x===9&&y<2)||(x<1&&y>4))continue;
-    let n=(x*7+y*11+x*y*3)%13;
-    tiles.push({id:id++,x,y,owner:0,building:null,pop:0,deposit:deposits[n%6],army:0});
-  }
+const $=x=>document.getElementById(x),svg=$("map"),NS="http://www.w3.org/2000/svg";
+let G={name:"",currency:"",color:"#397bb8",gov:"king",ai:"normal",D:80,O:80,A:40,G:40,Z:20,P:20,pop:0,food:40,army:0,selected:null,started:false,paused:false,speed:1,turn:0,view:"surface",transition:0,zoom:1,relation:"neutral"};
+const rn={D:"Demir",O:"Odun",A:"Altın",G:"Gümüş",Z:"Zümrüt",P:"Petrol"};
+let T=[],id=0;
+function addCluster(name,x,y,coords,scale=1){coords.forEach(([a,b],j)=>{for(let k=0;k<4;k++){let ox=k%2,oy=Math.floor(k/2),t={id:id++,name:name+" "+(id),x:x+a*scale+ox*scale*.48,y:y+b*scale+oy*scale*.43,w:scale*.46,h:scale*.39,owner:0,building:"",pop:0,army:0,deposit:["D","O","A","G","Z","P"][(id*7+j)%6]};T.push(t)}})}
+function world(){addCluster("Batı kıtası",80,100,[[0,30],[35,0],[75,0],[110,35],[135,75],[100,115],[60,140],[20,110],[-5,75]],48);addCluster("Doğu kıtası",455,65,[[0,40],[45,0],[90,0],[135,10],[180,40],[220,35],[245,85],[210,125],[245,170],[200,205],[150,190],[105,220],[60,190],[20,150],[-10,100]],48);addCluster("Güney kıtası",600,420,[[0,0],[40,0],[80,35],[75,80],[40,115],[0,80],[-25,40]],42);addCluster("Ada zinciri",865,350,[[0,0],[35,35],[0,70],[-30,35]],32)}
+function near(a,b){return Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)<Math.max(a.w,b.w)*1.8}
+function ns(t){return T.filter(q=>q!==t&&near(t,q))}
+function log(s){$("log").innerHTML="<div>• "+s+"</div>"+$("log").innerHTML}
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2000)}
+function own(){return T.filter(t=>t.owner===1)}
+function draw(){svg.innerHTML="";let bg=document.createElementNS(NS,"rect");bg.setAttribute("width",1000);bg.setAttribute("height",650);bg.setAttribute("fill","#123142");svg.appendChild(bg);
+for(let i=0;i<28;i++){let e=document.createElementNS(NS,"ellipse");e.setAttribute("cx",(i*157)%1000);e.setAttribute("cy",(i*91)%650);e.setAttribute("rx",35+i%4*10);e.setAttribute("ry",13+i%3*7);e.setAttribute("fill","none");e.setAttribute("stroke","#245064");e.setAttribute("opacity",".4");svg.appendChild(e)}
+T.forEach(t=>{let p=document.createElementNS(NS,"polygon"),x=t.x,y=t.y,w=t.w,h=t.h;p.setAttribute("points",`${x+5},${y} ${x+w-5},${y+1} ${x+w},${y+h/2} ${x+w-4},${y+h} ${x+4},${y+h-1} ${x},${y+h/2}`);p.setAttribute("class","tile"+(G.selected===t.id?" sel":""));p.setAttribute("fill",G.view==="mine"?({D:"#795b49",O:"#4d744c",A:"#a88a3b",G:"#8b9ba8",Z:"#258b7b",P:"#564274"})[t.deposit]:(t.owner===1?G.color:t.owner===2?"#a94c50":"#6d8d78"));p.dataset.id=t.id;p.onclick=()=>select(t.id);svg.appendChild(p);
+let tx=document.createElementNS(NS,"text");tx.setAttribute("x",x+w/2);tx.setAttribute("y",y+h/2+4);tx.setAttribute("text-anchor","middle");tx.setAttribute("fill","white");tx.setAttribute("font-size","12");tx.textContent=G.view==="mine"?t.deposit:({settlement:"🏘",farm:"🌾",factory:"🏭",barracks:"🛡",school:"📚",worship:"☾"}[t.building]||(t.army?"⚔":""));svg.appendChild(tx);
+if(t.owner){let n=document.createElementNS(NS,"text");n.setAttribute("x",x+w/2);n.setAttribute("y",y+h/2+16);n.setAttribute("text-anchor","middle");n.setAttribute("fill","white");n.setAttribute("font-size","9");n.textContent=t.owner===1?`${t.pop}👥 ${t.army}⚔`:"Rakip";svg.appendChild(n)}
+})}
+function start(id){let t=T.find(x=>x.id===id),q=[t],seen=new Set([id]);t.owner=1;while(seen.size<10&&q.length){let c=q.shift();ns(c).forEach(n=>{if(seen.size<10&&!seen.has(n.id)){seen.add(n.id);n.owner=1;q.push(n)}})}let a=own();a[0].building="settlement";a[0].pop=50;a[1].building="farm";a[2].building="barracks";a[2].army=5;G.pop=50;G.army=5;
+let e=T.filter(t=>!t.owner).sort((a,b)=>Math.hypot(a.x-830,a.y-150)-Math.hypot(b.x-830,b.y-150))[0];if(e){e.owner=2;e.building="settlement";e.pop=40;ns(e).slice(0,5).forEach(n=>{if(!n.owner)n.owner=2})}
+G.started=true;G.selected=id;$("setup").style.display="none";log(`${G.name} kuruldu. 10 bölge, bir yerleşim, bir çiftlik ve 5 askerle başladın.`);log("Rakip Kızıl Birlik haritanın uzak tarafında.");render()}
+function select(i){if(!G.started){start(i);return}G.selected=i;render()}
+function stats(){$("country").textContent=G.name+" · "+({king:"Krallık",cabinet:"Bakanlar",province:"Valilikler"}[G.gov])+" · "+G.currency;$("stats").innerHTML=["D","O","A","G","Z","P"].map(k=>`<span class="stat">${k}: ${Math.floor(G[k])}</span>`).join("")+`<span class="stat">👥 ${G.pop}</span><span class="stat">⚔ ${G.army}</span><span class="stat">🍞 ${G.food}</span>`}
+function info(){let t=T.find(t=>t.id===G.selected);$("info").innerHTML=t?`<b>${t.owner===1?G.name:t.owner===2?"Kızıl Birlik":"Bağımsız bölge"}</b><p>${t.name} · Nüfus ${t.pop} · Asker ${t.army}</p><p>Yapı: ${t.building||"Yok"} · Maden: ${rn[t.deposit]}</p>`:"<p>Haritadan bölge seç.</p>"}
+function render(){stats();draw();info();tab()}
+let active="build";
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{active=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));tab()});
+function tab(){let t=T.find(t=>t.id===G.selected),h="";
+if(active==="build")h=`<p>Kendi boş bölgeni seç ve bina kur.</p><div class="grid"><button data-a="settlement">🏘 Yerleşim<br>20 O · 10 D</button><button data-a="farm">🌾 Çiftlik<br>15 O · 5 D</button><button data-a="factory">🏭 Maden fabrikası<br>20 A · 20 D · 20 G</button><button data-a="barracks">🛡 Kışla<br>15 O · 20 D</button><button data-a="school">📚 Okul<br>15 O · 10 D</button><button data-a="worship">☾ İbadethane<br>20 A · 10 D</button></div>`;
+if(active==="eco")h=`<p><b>Kaynak takası</b></p><div class="grid"><button data-tr="Z">20 Z → 40 A</button><button data-tr="A">20 A → 40 G</button><button data-tr="G">20 G → 40 D</button><button data-tr="D">20 D → 20 O</button></div><p>Çiftlikler her 10 saniyede yiyecek üretir. Fabrikalar her oyun dakikasında seçili maden kaynağını üretir. Para birimin: ${G.currency}.</p>`;
+if(active==="army")h=`<p>Askerler soyut birlik sayısıdır.</p><div class="grid"><button data-a="recruit">⚔ 5 asker yetiştir<br>20 A · 20 D</button><button data-a="defend">🛡 Savunmayı güçlendir<br>10 D · 5 O</button><button data-a="capture">🚩 Bölgeyi fethet<br>3 asker</button><button data-a="loot">📦 Yağma<br>2 asker</button></div><p>Fetih için komşu hedef ve yeterli asker gerekir. Yağma bölgenin sahibini değiştirmez.</p>`;
+if(active==="dip")h=`<p>Hazır diplomasi komutunu doldur.</p><select id="ctype"><option value="tribute">Haraç iste</option><option value="trade">Ticaret öner</option><option value="peace">Ateşkes öner</option><option value="protect">Himayeme gir</option><option value="war">Savaş ilan et</option><option value="gift">Kaynak gönder</option></select><div class="grid"><select id="cres">${Object.keys(rn).map(k=>`<option value="${k}">${rn[k]}</option>`)}</select><input id="amount" type="number" min="1" value="10"></div><p id="preview"></p><button id="send" style="width:100%">Komutu gönder</button>`;
+if(active==="gov")h=`<p>Mevcut yönetim: <b>${({king:"Krallık",cabinet:"Bakanlar",province:"Valilikler"})[G.gov]}</b></p><p>Geçişte üretim ve inşaat 5 saniye durur. Savaş ve savunma sürer.</p><div class="grid"><button data-g="king">👑 Krallık</button><button data-g="cabinet">🏛 Bakanlar</button><button data-g="province">🏘 Valilikler</button></div>`;
+$("content").innerHTML=h;
+$("content").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a));
+$("content").querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>exchange(b.dataset.tr));
+$("content").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>gov(b.dataset.g));
+if($("send")){$("send").onclick=sendCmd;["ctype","cres","amount"].forEach(k=>$(k).onchange=preview);preview()}
 }
-function draw(){
- svg.innerHTML='';
- // water backdrop and faint sea texture
- for(let i=0;i<28;i++){let c=document.createElementNS(NS,'circle');c.setAttribute('cx',(i*137)%900);c.setAttribute('cy',(i*83)%600);c.setAttribute('r',18+(i%4)*8);c.setAttribute('fill','none');c.setAttribute('stroke','#244958');c.setAttribute('opacity','.35');svg.appendChild(c)}
- tiles.forEach(t=>{
-   let x=t.x*cellW+5+(t.y%2)*3,y=t.y*cellH+5;
-   let pts=`${x+8},${y+2} ${x+cellW-12},${y+5} ${x+cellW-3},${y+cellH/2} ${x+cellW-15},${y+cellH-4} ${x+10},${y+cellH-2} ${x+2},${y+cellH/2}`;
-   let p=document.createElementNS(NS,'polygon');p.setAttribute('points',pts);p.setAttribute('class','territory'+(selected===t.id?' selected':''));p.dataset.id=t.id;
-   let fill=t.owner===1?state.color:t.owner===2?'#a64d4d':'#718a75';
-   if(underground)fill=t.deposit==="P"?"#2c263f":t.deposit==="Z"?"#1b665e":t.deposit==="A"?"#8b7132":t.deposit==="G"?"#71818d":t.deposit==="D"?"#755b48":"#416b43";
-   p.setAttribute('fill',fill);p.setAttribute('opacity',t.owner===0?'.82':'1');p.addEventListener('click',()=>select(t.id));svg.appendChild(p);
-   let txt=document.createElementNS(NS,'text');txt.setAttribute('x',x+cellW/2);txt.setAttribute('y',y+cellH/2-4);txt.setAttribute('fill','#fff');txt.setAttribute('font-size','13');txt.setAttribute('font-weight','700');txt.setAttribute('text-anchor','middle');
-   let label=t.owner===1?(t.building==="settlement"?"🏘":t.building==="farm"?"🌾":t.building==="factory"?"🏭":t.building==="barracks"?"🛡":"●"):(t.owner===2?"⚑":"");
-   if(underground)label=t.deposit;
-   txt.textContent=label;svg.appendChild(txt);
-   let sub=document.createElementNS(NS,'text');sub.setAttribute('x',x+cellW/2);sub.setAttribute('y',y+cellH/2+14);sub.setAttribute('fill','#fff');sub.setAttribute('font-size','10');sub.setAttribute('text-anchor','middle');sub.textContent=t.owner===1?(t.pop+" nüfus"+(t.army?" · ⚔"+t.army:"")):(t.owner===2?"Rakip":"");svg.appendChild(sub);
- });
-}
-function select(id){selected=id;draw();renderDetails()}
-function renderDetails(){
- let t=tiles.find(x=>x.id===selected),el=document.getElementById('details');
- if(!t){el.innerHTML="<p>Haritadan bir bölge seç.</p>";return}
- let owner=t.owner===1?state.name:t.owner===2?"Kızıl Birlik":"Bağımsız bölge";
- el.innerHTML=`<b>${owner}</b><p>${t.owner===1?"Senin toprağın":t.owner===2?"Rakip toprağı":"Sahipsiz bölge"}</p><p>Nüfus: ${t.pop} · Asker: ${t.army}</p><p>Yapı: ${t.building||"Yok"}</p><p>${underground?"Maden yatağı: "+t.deposit:"Yer altı görünümünde madenleri görebilirsin."}</p>`;
-}
-function renderResources(){document.getElementById('resources').innerHTML=["D","O","A","G","Z","P"].map(k=>`<span class="pill">${k}: ${state[k]}</span>`).join('')+`<span class="pill">👥 ${state.pop}</span><span class="pill">⚔ ${state.army}</span><span class="pill">🍞 ${state.food}</span>`}
-function cost(obj){for(let k in obj)if(state[k]<obj[k])return false;for(let k in obj)state[k]-=obj[k];return true}
-function start(id){
- started=true;let t=tiles.find(q=>q.id===id);let frontier=[t],owned=new Set([id]);t.owner=1;
- while(owned.size<10&&frontier.length){let cur=frontier.shift();for(let n of neighbors(cur.id)){if(!owned.has(n.id)&&owned.size<10){owned.add(n.id);n.owner=1;frontier.push(n)}}}
- let own=tiles.filter(q=>q.owner===1);own[0].building="settlement";own[0].pop=30;state.pop=30;own[1].building="farm";own[2].army=5;state.army=5;
- log("Ülken kuruldu. 10 bölge senin; bir yerleşim, bir çiftlik ve 5 askerin var.");document.getElementById('setup').style.display='none';selected=id;draw();renderDetails();renderResources();
-}
-document.getElementById('begin').onclick=()=>{state.name=document.getElementById('countryName').value.trim()||"Yeni Krallık";state.currency=document.getElementById('currencyName').value.trim()||"Para";state.color=document.getElementById('countryColor').value;state.flag=document.getElementById('flagColor').value;draw();log("Başlangıç noktası seçmek için haritaya tıkla.");document.getElementById('setup').style.display='none';};
-svg.addEventListener('click',e=>{if(!started&&e.target.dataset.id!==undefined)start(Number(e.target.dataset.id))});
-document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{
- let t=tiles.find(q=>q.id===selected);if(!t||t.owner!==1){log("İnşaat için kendi bölgeni seçmelisin.");return}
- if(t.building){log("Bu bölgede zaten bir yapı var.");return}
- let kind=b.dataset.build,prices={settlement:{O:20,D:10},farm:{O:15,D:5},factory:{A:20,D:20,G:20},barracks:{O:15,D:20}};
- if(kind==="factory"&&t.deposit!=="D"&&t.deposit!=="O"&&t.deposit!=="A"&&t.deposit!=="G"&&t.deposit!=="Z"&&t.deposit!=="P"){return}
- if(!cost(prices[kind])){log("Yeterli kaynağın yok.");return}
- t.building=kind;if(kind==="settlement"){t.pop=30;state.pop+=30}log(({settlement:"Yerleşim kuruldu.",farm:"Çiftlik kuruldu.",factory:"Maden fabrikası kuruldu.",barracks:"Kışla kuruldu."})[kind]);draw();renderDetails();renderResources();
-});
-document.getElementById('recruit').onclick=()=>{let t=tiles.find(q=>q.id===selected);if(!t||t.owner!==1||t.building!=="barracks"){log("Asker yetiştirmek için kendi kışlanı seç.");return}if(!cost({A:20,D:20})){log("Yeterli altın veya demir yok.");return}t.army+=2;state.army+=2;log("2 asker yetiştirildi.");draw();renderDetails();renderResources()};
-document.getElementById('conquer').onclick=()=>{let t=tiles.find(q=>q.id===selected);if(!t||t.owner===1){log("Ele geçirmek için kendi olmayan bir bölge seç.");return}let adjacent=tiles.some(q=>q.owner===1&&neighbors(q.id).some(n=>n.id===t.id));if(!adjacent){log("Bu bölge kendi sınırına komşu değil.");return}if(state.army<1){log("Fetih için en az 1 askerin olmalı.");return}state.army--;let source=tiles.find(q=>q.owner===1&&neighbors(q.id).some(n=>n.id===t.id)&&q.army>0);if(source)source.army--;t.owner=1;t.army=0;t.pop=Math.min(t.pop,10);state.pop+=t.pop;log("Bölge ele geçirildi!");draw();renderDetails();renderResources()};
-document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('pause').textContent=paused?"▶ Devam":"⏸ Duraklat"};
-document.getElementById('speed').onclick=()=>{speed=speed===1?2:speed===2?3:1;document.getElementById('speed').textContent="Hız: "+speed+"×"};
-document.getElementById('view').onclick=()=>{underground=!underground;document.getElementById('view').textContent=underground?"🌍 Dünya haritası":"⛏ Yer altı haritası";draw();renderDetails()};
-setInterval(()=>{if(!started||paused)return;state.turn++;tiles.filter(t=>t.owner===1&&t.building==="settlement").forEach(t=>{t.pop+=10*speed;state.pop+=10*speed});if(state.turn%2===0){tiles.filter(t=>t.owner===1&&t.building==="farm").forEach(()=>state.food+=5*speed);tiles.filter(t=>t.owner===1&&t.building==="factory").forEach(t=>{state[t.deposit]+=10*speed})}if(state.turn%6===0){let enemy=tiles.find(t=>t.owner===0&&tiles.some(q=>q.owner===2&&neighbors(q.id).some(n=>n.id===t.id)));if(enemy){enemy.owner=2;enemy.army=2;log("Kızıl Birlik yeni bir bölgeye yayıldı.")}}draw();renderDetails();renderResources()},5000);
-makeMap();draw();renderResources();
-</script>
-</body></html>
+function pay(c){for(let k in c)if(G[k]<c[k]){toast("Yeterli kaynağın yok.");return false}for(let k in c)G[k]-=c[k];return true}
+function act(a){let t=T.find(t=>t.id===G.selected);if(!t){toast("Önce bölge seç.");return}
+let costs={settlement:{O:20,D:10},farm:{O:15,D:5},factory:{A:20,D:20,G:20},barracks:{O:15,D:20},school:{O:15,D:10},worship:{A:20,D:10}};
+if(costs[a]){if(t.owner!==1||t.building){toast("Kendi boş bölgeni seç.");return}if(!pay(costs[a]))return;t.building=a;if(a==="settlement"){t.pop=30;G.pop+=30}log(t.name+" bölgesinde "+a+" kuruldu.")}
+if(a==="recruit"||a==="defend"){if(t.owner!==1||(a==="recruit"&&t.building!=="barracks")){toast(a==="recruit"?"Kendi kışlanı seç.":"Kendi bölgeni seç.");return}if(!pay(a==="recruit"?{A:20,D:20}:{D:10,O:5}))return;let n=a==="recruit"?5:2;t.army+=n;G.army+=n;log(n+" askerlik savunma gücü eklendi.")}
+if(a==="capture"){if(t.owner===1||!ns(t).some(n=>n.owner===1)||G.army<3){toast("Komşu hedef ve en az 3 asker gerekli.");return}G.army-=3;let src=ns(t).find(n=>n.owner===1&&n.army);if(src)src.army=Math.max(0,src.army-3);t.owner=1;t.pop=Math.floor(t.pop*.75);G.pop+=t.pop;log("Bölge ele geçirildi; yapıları korundu.")}
+if(a==="loot"){if(t.owner!==2||G.army<2){toast("Yağma için rakip bölge ve 2 asker gerekli.");return}G.army-=2;G.D+=8;G.O+=6;log("Yağma tamamlandı: 8 demir, 6 odun. Bölge eski sahibinde kaldı.")}
+render()}
+function exchange(k){let p={Z:["Z",20,"A",40],A:["A",20,"G",40],G:["G",20,"D",40],D:["D",20,"O",20]}[k];if(!pay({[p[0]]:p[1]}))return;G[p[2]]+=p[3];log(p[1]+" "+p[0]+" takas edildi.");render()}
+function gov(g){if(g===G.gov)return;G.gov=g;G.transition=1;log("İktidar değişti. Üretim ve inşaat 5 saniye duracak; savaş ve savunma sürüyor.");render()}
+function preview(){let typ=$("ctype").value,k=$("cres").value,n=+$("amount").value||1;$("preview").textContent=typ==="tribute"?`Kızıl Birlik'ten her dakika ${n} birim ${rn[k]} haraç iste.`:typ==="trade"?`Kızıl Birlik'e ${n} birim ${rn[k]} üzerinden ticaret öner.`:typ==="peace"?"Kızıl Birlik'e ateşkes öner.":typ==="protect"?"Kızıl Birlik'e himayene girmesini teklif et.":typ==="war"?"Kızıl Birlik'e savaş ilan et.":`Kızıl Birlik'e ${n} birim ${rn[k]} gönder.`}
+function sendCmd(){let typ=$("ctype").value,k=$("cres").value,n=Math.max(1,+$("amount").value||1);if(typ==="gift"){if(!pay({[k]:n}))return}G.relation=typ==="protect"?"protectorate":typ==="war"?"enemy":typ;log(({tribute:`Kızıl Birlik ${n} ${k} haraç vermeyi kabul etti.`,trade:"Kızıl Birlik ile ticaret anlaşması yapıldı.",peace:"Ateşkes kabul edildi.",protect:"Kızıl Birlik himayene girerek bağlı vilayet oldu.",war:"Kızıl Birlik'e savaş ilan edildi.",gift:`Kızıl Birlik'e ${n} ${k} gönderildi.`})[typ]);render()}
+$("go").onclick=()=>{G.name=$("nm").value.trim()||"Yeni Krallık";G.currency=$("cur").value.trim()||"Para";G.color=$("col").value;G.gov=$("gov").value;G.ai=$("ai").value;$("setup").style.display="none";toast("Başlangıç için haritadan bir kara bölgesi seç.");stats()};
+$("pause").onclick=()=>{G.paused=!G.paused;$("pause").textContent=G.paused?"▶ Devam":"⏸ Duraklat"};
+$("speed").onclick=()=>{G.speed=G.speed%3+1;$("speed").textContent="Hız "+G.speed+"×"};
+$("surface").onclick=()=>{G.view="surface";draw();info()};$("mineview").onclick=()=>{G.view="mine";draw();info()};
+$("zin").onclick=()=>{G.zoom=Math.min(1.5,G.zoom+.1);svg.style.transform=`scale(${G.zoom})`};$("zout").onclick=()=>{G.zoom=Math.max(.7,G.zoom-.1);svg.style.transform=`scale(${G.zoom})`};$("zreset").onclick=()=>{G.zoom=1;svg.style.transform="scale(1)"};
+setInterval(()=>{if(!G.started||G.paused)return;if(G.transition){G.transition--;return}G.turn++;own().filter(t=>t.building==="settlement").forEach(t=>{t.pop+=10*G.speed;G.pop+=10*G.speed});if(G.turn%2===0)own().filter(t=>t.building==="farm").forEach(()=>G.food+=8*G.speed);if(G.turn%12===0)own().filter(t=>t.building==="factory").forEach(t=>G[t.deposit]+=20*G.speed);
+if(G.turn%3===0&&G.ai!=="peace"){let e=T.find(t=>!t.owner&&ns(t).some(n=>n.owner===2));if(e){e.owner=2;e.army=1;log("Kızıl Birlik sınırında yeni bölge aldı.")}}if(G.turn%6===0&&G.relation==="tribute"){G.D+=2;G.O+=1}render()},5000);
+world();draw();tab();log("Ülkeni oluşturduktan sonra haritadan başlangıç bölgesi seç.");
+</script></body></html>

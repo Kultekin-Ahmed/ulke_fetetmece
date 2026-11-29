@@ -1,22 +1,25 @@
-# Ülke Fetih Etmece — İlk Sürüm
+# Ülke Fetih Etmece v2.0
 
-Bu, oyunun tarayıcıda çalışan ilk oynanabilir prototipidir. Kurulum veya ek kütüphane gerektirmez.
+Tarayıcıda çalışan genişletilmiş oynanabilir prototip. Kurulum ve kütüphane gerektirmez.
 
 ## Çalıştırma
-1. ZIP dosyasını çıkarın.
-2. `index.html` dosyasına çift tıklayın.
-3. Tarayıcıda ülkenizi oluşturun ve haritadan başlangıç bölgesini seçin.
+1. ZIP'i çıkar.
+2. `index.html` dosyasını tarayıcıda aç.
+3. Ülke adı, para birimi, renk ve yönetim biçimini seç.
+4. Haritada başlangıç bölgesine tıkla.
 
-## İlk sürümde bulunanlar
-- Ülke adı, para birimi ve renk seçimi
-- Haritadan başlangıç seçimi ve 10 başlangıç bölgesi
-- Yerleşim, çiftlik, maden fabrikası ve kışla
-- Nüfus ve kaynak göstergeleri
-- Asker yetiştirme ve komşu bölge ele geçirme
-- Yer altı maden görünümü
-- Duraklatma ve oyun hızı
+## v2.0 içeriği
+- Çok kıtalı, kurgusal bölge haritası (gerçek ülke sınırları yok).
+- Başlangıçta 10 bölge, 50 nüfus, çiftlik, kışla ve 5 asker.
+- Ülke adı, para birimi, renk ve yönetim biçimi seçimi.
+- Krallık / Bakanlar / Valilikler arasında oyun içi yönetim değişimi.
+- Demir, odun, altın, gümüş, zümrüt, petrol kaynakları ve takas.
+- Yerleşim, çiftlik, maden fabrikası, kışla, okul ve ibadethane.
+- Yerleşim nüfus artışı, çiftlik yiyecek üretimi, maden üretimi.
+- Asker yetiştirme, savunma, komşu bölgeyi fethetme ve ayrı yağma komutu.
+- Hazır diplomasi komutları: haraç, ticaret, ateşkes, himaye, savaş, kaynak gönderme.
+- Yüzey / yer altı görünümü, yakınlaştırma, hız ve duraklatma.
+- Basit rakip ülke davranışı.
 
-## Bilinen prototip sınırları
-Bu ilk sürüm tek oyunculu ve yerel prototiptir. Gerçek dünya haritası, çevrim içi çok oyunculu, gelişmiş diplomasi, bakanlık/valilik yönetimi, kapsamlı savaş ve yapay zekâ henüz eklenmemiştir. Sonraki geliştirme aşamalarında eklenecektir.
-
-Kaynak kodu `index.html` içindedir.
+## Henüz tam uygulanmayanlar
+Bu sürüm tam oyun değil, gelişmiş prototiptir. Harita kıta biçimlerinden esinlenen kurgusal bir haritadır; gerçek dünyanın birebir coğrafi haritası değildir. Çevrim içi çok oyunculu, sunucu, kapsamlı yapay zekâ, gerçek diplomatik karar ağacı, bağlı vilayetlerin tüm hak ve sorumlulukları, detaylı savaş/araç sistemleri ve kayıt sistemi sonraki sürümlerde geliştirilecektir.
