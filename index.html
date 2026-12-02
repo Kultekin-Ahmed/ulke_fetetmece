@@ -17,22 +17,90 @@
 const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg",svg=$("map"),R={D:"Demir",O:"Odun",A:"Altın",G:"Gümüş",Z:"Zümrüt",P:"Petrol"};
 let S={started:false,paused:false,speed:1,day:0,view:"political",selected:0,region:0,gov:"king",money:120,res:{D:80,O:80,A:40,G:40,Z:20,P:20},pop:0,food:80,army:12,navy:1,air:0,stability:80,tax:10,research:0,war:[],vassals:[],log:[],transition:0,crime:0};
 let countries=[],tiles=[],zoom=1,tab="country";
-const land=[[[50,130],[95,75],[175,55],[240,85],[285,145],[265,205],[305,255],[270,310],[220,325],[180,375],[130,350],[100,300],[55,270],[30,205]],[[345,105],[405,55],[485,65],[540,90],[610,75],[685,110],[750,160],[780,210],[735,245],[770,285],[725,330],[680,305],[640,350],[590,325],[550,365],[500,335],[465,360],[415,320],[380,270],[340,235],[370,180],[330,145]],[[500,405],[555,365],[625,375],[680,415],[710,475],[680,545],[640,600],[590,580],[560,525],[520,490],[485,445]],[[840,365],[870,335],[910,350],[930,390],[900,425],[860,415],[840,390]],[[270,480],[300,455],[335,470],[330,505],[290,515]]];
+const land=[
+[[35,150],[55,112],[92,92],[128,58],[180,48],[215,65],[248,92],[265,125],[290,142],[300,178],[280,205],[295,236],[275,265],[250,282],[238,320],[210,350],[180,365],[154,344],[132,316],[105,302],[88,270],[62,254],[45,220],[28,190]],
+[[315,110],[350,82],[390,65],[430,72],[462,58],[505,72],[540,58],[580,74],[620,64],[660,82],[700,92],[738,120],[775,145],[805,176],[795,205],[820,228],[800,255],[765,265],[745,292],[710,300],[690,330],[655,318],[630,340],[600,320],[572,340],[540,322],[510,340],[480,315],[450,330],[420,305],[390,300],[365,272],[340,255],[320,225],[330,192],[305,165]],
+[[440,345],[470,330],[505,340],[530,365],[555,390],[560,425],[585,450],[570,490],[550,525],[535,565],[510,590],[485,572],[465,540],[450,510],[430,480],[415,445],[420,410],[405,380]],
+[[610,380],[642,360],[675,370],[705,395],[725,425],[710,452],[680,462],[650,445],[625,420]],
+[[795,455],[825,430],[860,438],[890,460],[915,490],[900,520],[870,532],[840,518],[810,500]],
+[[930,300],[950,286],[970,300],[978,322],[960,340],[940,330]],
+[[275,440],[292,425],[312,432],[325,450],[315,470],[292,475],[278,460]]
+];
 const names=["Norvanya","Sahran","Veloria","Kuzey Birliği","Meridya","Ormanlı","Doğu Hanlığı","Batı Cumhuriyeti","Adalar Birliği","Güney Krallığı","Aster","Koralya","Yüksekova","Lunarya","Demir Kıyı"];
 const colors=["#a65d55","#c28a4e","#668e78","#8b6eaa","#4e8eaa","#b06f8d","#8b9b52","#9a795d","#587d9d","#9d6c60","#658d91","#b18c54","#6f7eae","#8d9a65","#a36f82"];
 function inside(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){let a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-function makeMap(){let pts=[],step=48;for(let r=0;r<14;r++)for(let c=0;c<22;c++){let x=35+c*step+(r%2)*step/2+Math.sin(c*1.7+r)*7,y=30+r*step+Math.cos(c*.8+r*1.3)*7;if(land.some(p=>inside(x,y,p)))pts.push({x,y,r,c})}
-pts.forEach(q=>{let poly=[],a0=((q.r*13+q.c*23)%40)*Math.PI/180;for(let k=0;k<6;k++){let a=a0+k*Math.PI/3,rr=48*(.46+((q.r*9+q.c*5+k*7)%15)/70);poly.push([q.x+Math.cos(a)*rr,q.y+Math.sin(a)*rr])}tiles.push({id:tiles.length+1,x:q.x,y:q.y,poly,owner:0,building:"",pop:0,army:0,deposit:["D","O","A","G","Z","P"][(q.r*7+q.c*11)%6],road:false,fort:0,migrated:false})});
-let centers=[[130,180],[210,275],[430,150],[550,170],[670,200],[560,450],[640,520],[875,380],[300,480],[470,270],[740,130],[180,100],[720,330],[390,300],[610,100]];
-centers.forEach((v,i)=>countries.push({id:i+2,name:names[i],color:colors[i],alive:true,army:8+(i%5)*3,pop:120+(i%4)*20,money:90,food:50,relations:"Tarafsız",vassal:null,resources:{D:40,O:40,A:25,G:25,Z:10,P:10},aggression:1+i%3}));
-tiles.forEach(t=>{let bi=0,bd=1e9;centers.forEach((c,i)=>{let d=Math.hypot(t.x-c[0],t.y-c[1]);if(d<bd){bd=d;bi=i}});t.owner=countries[bi].id})}
+function makeMap(){
+  let pts=[],step=34;
+  for(let r=0;r<20;r++)for(let c=0;c<32;c++){
+    let x=18+c*step+(r%2)*step/2+Math.sin(c*1.31+r*.73)*3.8;
+    let y=20+r*step+Math.cos(c*.67+r*1.17)*3.5;
+    if(land.some(p=>inside(x,y,p)))pts.push({x,y,r,c});
+  }
+  pts.forEach(q=>{
+    let poly=[],a0=((q.r*17+q.c*11)%30)*Math.PI/180;
+    for(let k=0;k<6;k++){
+      let a=a0+k*Math.PI/3,rr=21+((q.r*7+q.c*3+k*5)%7);
+      poly.push([q.x+Math.cos(a)*rr,q.y+Math.sin(a)*rr]);
+    }
+    tiles.push({id:tiles.length+1,x:q.x,y:q.y,poly,owner:0,building:"",pop:0,army:0,
+      deposit:["D","O","A","G","Z","P"][(q.r*7+q.c*11)%6],road:false,fort:0,migrated:false});
+  });
+  let centers=[[115,180],[190,275],[420,145],[555,170],[690,190],[500,455],[665,410],[855,485],[295,450],[370,260],[750,125],[165,105],[745,325],[430,300],[610,100]];
+  centers.forEach((v,i)=>countries.push({id:i+2,name:names[i],color:colors[i],alive:true,
+    army:8+(i%5)*3,pop:120+(i%4)*20,money:90,food:50,relations:"Tarafsız",vassal:null,
+    resources:{D:40,O:40,A:25,G:25,Z:10,P:10},aggression:1+i%3}));
+}
+function placeBots(){
+  const available=tiles.filter(t=>t.owner===0);
+  let seeds=[];
+  const botCount=Math.min(countries.length,10);
+  for(let i=0;i<botCount;i++){
+    let best=null,bestScore=-1;
+    for(const t of available){
+      if(t.owner!==0)continue;
+      let score=seeds.length?Math.min(...seeds.map(s=>Math.hypot(t.x-s.x,t.y-s.y))):Math.hypot(t.x-550,t.y-360);
+      if(score>bestScore){bestScore=score;best=t}
+    }
+    if(!best)break;
+    seeds.push(best);
+    const q=[best],cluster=[best],seen=new Set([best.id]);
+    while(q.length&&cluster.length<8){
+      const a=q.shift();
+      const nearTiles=available.filter(b=>!seen.has(b.id)&&Math.hypot(a.x-b.x,a.y-b.y)<43)
+        .sort((x,y)=>Math.hypot(x.x-best.x,x.y-best.y)-Math.hypot(y.x-best.x,y.y-best.y));
+      for(const b of nearTiles){if(cluster.length>=8)break;seen.add(b.id);cluster.push(b);q.push(b)}
+    }
+    cluster.forEach(t=>t.owner=countries[i].id);
+    best.building="settlement";best.pop=45;
+    const barr=cluster.find(t=>t!==best);if(barr){barr.building="barracks";barr.army=countries[i].army}
+  }
+  log("Rakip bot ülkeler haritada yerleşti. Artık diplomasi veya savaşla etkileşebilirsin.");
+}
 function C(id){return id===1?S:countries.find(c=>c.id===id)}function own(id=1){return tiles.filter(t=>t.owner===id)}function near(a,b){return Math.hypot(a.x-b.x,a.y-b.y)<57}function log(m){S.log.unshift("Gün "+S.day+": "+m);S.log=S.log.slice(0,60);$("log").innerHTML=S.log.map(x=>"<div>• "+x+"</div>").join("")}
 function toast(m){let e=document.createElement("div");e.textContent=m;e.style="position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:20;background:#243e52;border:1px solid #e9c46a;border-radius:7px;padding:10px";document.body.append(e);setTimeout(()=>e.remove(),2200)}
-function start(){S.name=$("name").value||"Yeni Ülke";S.currency=$("currency").value||"Para";S.color=$("color").value;S.flag=$("flag").value;S.gov=$("gov").value;S.difficulty=$("difficulty").value;S.started=true;$("setup").style.display="none";render();toast("Haritada başlangıç bölgesine tıkla.")}
-function beginAt(t){let q=[t],ids=new Set([t.id]);while(q.length&&ids.size<10){let a=q.shift();tiles.filter(b=>b!==a&&near(a,b)&&!ids.has(b.id)).forEach(b=>{if(ids.size<10){ids.add(b.id);q.push(b)}})}ids.forEach(id=>{tiles.find(x=>x.id===id).owner=1});let a=own();a[0].building="settlement";a[0].pop=50;a[1].building="farm";a[2].building="barracks";a[2].army=12;a[3].building="school";a[4].building="worship";S.pop=50;S.selected=1;S.region=t.id;log(S.name+" kuruldu; başlangıçta 10 bölge aldın.");render()}
+function start(){S.name=$("name").value||"Yeni Ülke";S.currency=$("currency").value||"Para";S.color=$("color").value;S.flag=$("flag").value;S.gov=$("gov").value;S.difficulty=$("difficulty").value;S.started=true;$("setup").style.display="none";render();toast("Önce kendi ülkene başlamak istediğin boş kara bölgesini seç.")}
+function beginAt(t){
+  let q=[t],ids=new Set([t.id]);
+  while(q.length&&ids.size<10){
+    let a=q.shift();
+    tiles.filter(b=>b!==a&&b.owner===0&&Math.hypot(a.x-b.x,a.y-b.y)<43&&!ids.has(b.id))
+      .forEach(b=>{if(ids.size<10){ids.add(b.id);q.push(b)}});
+  }
+  ids.forEach(id=>{let tile=tiles.find(x=>x.id===id);if(tile)tile.owner=1});
+  let a=own();a[0].building="settlement";a[0].pop=50;
+  if(a[1])a[1].building="farm";if(a[2]){a[2].building="barracks";a[2].army=12}
+  if(a[3])a[3].building="school";if(a[4])a[4].building="worship";
+  S.pop=50;S.selected=1;S.region=t.id;
+  placeBots();
+  log(S.name+" kuruldu; önce sen başlangıç yerini seçtin, ardından bot ülkeler yerleşti.");
+  render();
+}
 function select(t){if(!S.started){beginAt(t);return}S.region=t.id;S.selected=t.owner;render()}
-function draw(){svg.innerHTML="";let bg=document.createElementNS(NS,"rect");bg.setAttribute("width",1100);bg.setAttribute("height",720);bg.setAttribute("fill","#103448");svg.append(bg);for(let i=0;i<22;i++){let w=document.createElementNS(NS,"path"),y=i*34;w.setAttribute("d",`M0 ${y} Q260 ${y-12} 550 ${y} T1100 ${y}`);w.setAttribute("stroke","#1e4a60");w.setAttribute("opacity",".5");w.setAttribute("fill","none");svg.append(w)}
-tiles.forEach(t=>{let c=C(t.owner),p=document.createElementNS(NS,"polygon"),fill=t.owner===0?"#607d82":c.color;if(S.view==="resources")fill=({D:"#795845",O:"#5e8553",A:"#ad913d",G:"#879da8",Z:"#258b7d",P:"#62467c"})[t.deposit];if(S.view==="trade")fill=t.road?"#d5ac4e":fill;p.setAttribute("points",t.poly.map(v=>v.join(",")).join(" "));p.setAttribute("fill",fill);p.setAttribute("class","tile"+(S.region===t.id?" sel":""));p.onclick=()=>select(t);svg.append(p);let tx=document.createElementNS(NS,"text");tx.setAttribute("x",t.x);tx.setAttribute("y",t.y+4);tx.setAttribute("text-anchor","middle");tx.setAttribute("font-size","12");tx.setAttribute("fill","white");tx.textContent=S.view==="resources"?t.deposit:(t.building?({settlement:"🏘",city:"🏙",farm:"🌾",factory:"🏭",barracks:"🛡",school:"📚",worship:"☾",road:"🛣"}[t.building]||""):(t.army?"⚔":""));svg.append(tx);if(t.owner){let l=document.createElementNS(NS,"text");l.setAttribute("x",t.x);l.setAttribute("y",t.y+17);l.setAttribute("text-anchor","middle");l.setAttribute("font-size","9");l.setAttribute("fill","white");l.setAttribute("stroke","#172735");l.setAttribute("stroke-width","2");l.setAttribute("paint-order","stroke");l.textContent=t.owner===1?S.name.slice(0,8):(c?.name||"");svg.append(l)}})}
+function draw(){svg.innerHTML="";
+let bg=document.createElementNS(NS,"rect");bg.setAttribute("width",1100);bg.setAttribute("height",720);bg.setAttribute("fill","#0c3043");svg.append(bg);
+for(let i=0;i<28;i++){let w=document.createElementNS(NS,"path"),y=i*27;w.setAttribute("d",`M0 ${y} Q230 ${y-15} 500 ${y+3} T1100 ${y-2}`);w.setAttribute("stroke","#24516a");w.setAttribute("opacity",".42");w.setAttribute("fill","none");svg.append(w)}
+land.forEach((p,i)=>{let coast=document.createElementNS(NS,"polygon");coast.setAttribute("points",p.map(v=>v.join(",")).join(" "));coast.setAttribute("fill","#315b4b");coast.setAttribute("stroke","#8bb19a");coast.setAttribute("stroke-width","3");coast.setAttribute("opacity",".28");svg.append(coast)});
+tiles.forEach(t=>{let c=C(t.owner),p=document.createElementNS(NS,"polygon"),fill=t.owner===0?"#607d82":c.color;if(S.view==="resources")fill=({D:"#795845",O:"#5e8553",A:"#ad913d",G:"#879da8",Z:"#258b7d",P:"#62467c"})[t.deposit];if(S.view==="trade")fill=t.road?"#d5ac4e":fill;p.setAttribute("points",t.poly.map(v=>v.join(",")).join(" "));p.setAttribute("fill",fill);p.setAttribute("class","tile"+(S.region===t.id?" sel":""));p.setAttribute("stroke-linejoin","round");p.onclick=()=>select(t);svg.append(p);let tx=document.createElementNS(NS,"text");tx.setAttribute("x",t.x);tx.setAttribute("y",t.y+4);tx.setAttribute("text-anchor","middle");tx.setAttribute("font-size","11");tx.setAttribute("fill","white");tx.textContent=S.view==="resources"?t.deposit:(t.building?({settlement:"🏘",city:"🏙",farm:"🌾",factory:"🏭",barracks:"🛡",school:"📚",worship:"☾",road:"🛣"}[t.building]||""):(t.army?"⚔":""));svg.append(tx);if(t.owner){let l=document.createElementNS(NS,"text");l.setAttribute("x",t.x);l.setAttribute("y",t.y+17);l.setAttribute("text-anchor","middle");l.setAttribute("font-size","8");l.setAttribute("fill","white");l.setAttribute("stroke","#172735");l.setAttribute("stroke-width","2");l.setAttribute("paint-order","stroke");l.textContent=t.owner===1?S.name.slice(0,8):(c?.name||"");svg.append(l)}})}
 function stats(){$("identity").textContent=S.name+" · "+({king:"Krallık",cabinet:"Bakanlar",province:"Valilikler"}[S.gov])+" · "+S.currency;$("stats").innerHTML=Object.keys(R).map(k=>`<span class="stat">${k}: ${Math.floor(S.res[k])}</span>`).join("")+`<span class="stat">👥 ${Math.floor(S.pop)}</span><span class="stat">⚔ ${S.army}</span><span class="stat">🚢 ${S.navy}</span><span class="stat">🍞 ${Math.floor(S.food)}</span><span class="stat">💰 ${Math.floor(S.money)}</span>`}
 function selection(){let c=C(S.selected),t=tiles.find(x=>x.id===S.region);$("selection").innerHTML=c?`<b>${c.name||S.name}</b> <span class="muted">${S.selected===1?"Senin ülken":c.relations}</span><p>Bölge: ${own(S.selected).length} · Nüfus: ${Math.floor(c.pop||0)} · Ordu: ${c.army||S.army}</p><p>${t?`Seçili bölge #${t.id}: ${t.building||"boş"} · ${R[t.deposit]} yatağı · nüfus ${t.pop}`:""}</p>`:"Haritadan ülke seç."}
 function render(){draw();stats();selection();content();let n=own().length,aff=countries.filter(c=>c.relations!=="Tarafsız"||c.vassal===1).length;$("victory").innerHTML=`<p>Senin bölgelerin: ${n}/${tiles.length}</p><div class="bar"><i style="width:${n/tiles.length*100}%"></i></div><p>Etkilediğin ülke: ${aff} · Dünya nüfuzu için dostluk, ticaret, haraç, himaye veya askerî üstünlük kur.</p>`}
@@ -40,7 +108,7 @@ $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab
 function btn(text,act,cost=""){return `<button data-act="${act}">${text}${cost?`<br><span class="muted">${cost}</span>`:""}</button>`}
 function content(){let h="",t=tiles.find(x=>x.id===S.region),id=S.selected,c=C(id);
 if(tab==="country")h=`<p>Haritadaki ülkeye tıkla. Ülkeye savaş ilan etmek için Diplomasi sekmesini kullan; sonra sınırındaki bölgesini seçip Ordu sekmesinden saldır.</p><div class="grid">${btn("🔎 Ülkeyi incele","inspect")}${btn("🏳 Boş bölgeyi al","claim")}</div>`;
-if(tab==="build")h=`<p>Kendi boş bölgeni seçerek inşa et.</p><div class="grid">${btn("🏘 Yerleşim","build-settlement","20 O · 10 D")}${btn("🌾 Çiftlik","build-farm","15 O · 5 D")}${btn("🏭 Maden fabrikası","build-factory","20 A · 20 D · 20 G")}${btn("🛡 Kışla","build-barracks","15 O · 20 D")}${btn("📚 Okul","build-school","15 O · 10 D")}${btn("☾ İbadethane","build-worship","20 A · 10 D")}${btn("🛣 Yol","build-road","5 O · 5 D")}</div>${btn("🏙 Yerleşimi şehre yükselt","upgrade","30 O · 20 D")}`;
+if(tab==="build")h=`<p>İstediğin kendi vilayetine haritadan tıkla. Seçili vilayet sana ait ve boşsa buradan istediğin yapıyı kurabilirsin.</p><div class="grid">${btn("🏘 Yerleşim","build-settlement","20 O · 10 D")}${btn("🌾 Çiftlik","build-farm","15 O · 5 D")}${btn("🏭 Maden fabrikası","build-factory","20 A · 20 D · 20 G")}${btn("🛡 Kışla","build-barracks","15 O · 20 D")}${btn("📚 Okul","build-school","15 O · 10 D")}${btn("☾ İbadethane","build-worship","20 A · 10 D")}${btn("🛣 Yol","build-road","5 O · 5 D")}</div>${btn("🏙 Yerleşimi şehre yükselt","upgrade","30 O · 20 D")}`;
 if(tab==="economy")h=`<p>Takas: 20 Z=40 A · 20 A=40 G · 20 G=40 D · 20 D=20 O. Petrolün sabit değeri yoktur.</p><div class="grid">${btn("20 Z → 40 A","exchange-Z")}${btn("20 A → 40 G","exchange-A")}${btn("20 G → 40 D","exchange-G")}${btn("20 D → 20 O","exchange-D")}</div><p>Otomatik ticaret: en uygun teklif üzerinden alım (prototip).</p><div class="row"><select id="tradeRes">${Object.keys(R).map(k=>`<option value="${k}">${R[k]}</option>`)}</select><input id="tradeAmt" type="number" value="10"></div>${btn("🌐 Dış ticaret yap","trade")}<p>Vergi oranı</p><input id="tax" type="range" min="0" max="30" value="${S.tax}"> <span id="taxval">${S.tax}%</span>`;
 if(tab==="military")h=`<p>Askerî birimler sadeleştirilmiş strateji birimleridir. FS ürünleri için askerî fabrika gerekmez; FL ürünleri gerektirir.</p><div class="grid">${btn("⚔ Asker ×5","unit-soldier","20 A · 20 D")}${btn("🪖 Paralı asker","unit-merc","20 G")}${btn("🚜 Tank","unit-tank","40 D · 10 P")}${btn("✈ Uçak","unit-plane","20 A · 10 P")}${btn("🚢 Gemi","unit-ship","20 O · 20 D")}${btn("🛳 Taşıyıcı","unit-carrier","30 O · 30 D · 20 P")}</div>${btn("⚔ Seçili ülkeye saldır","attack")}${btn("🛡 Bölge savunmasını güçlendir","fortify","10 D · 5 O")}<p>40 P yakıt: gemi 8, tank 10, uçak 12, boş taşıyıcı 8, yüklü taşıyıcı 6 bölge menzili.</p>`;
 if(tab==="diplomacy")h=`<p>Seçili ülkeye hazır komut gönder. Boşlukları kaynak ve miktarla doldur.</p><select id="diptype"><option value="trade">Ticaret</option><option value="friend">Dostluk</option><option value="alliance">İttifak</option><option value="ceasefire">Ateşkes</option><option value="tribute">Haraç iste</option><option value="protectorate">Himayeme gir</option><option value="colony">Koloni ol</option><option value="war">Savaş ilan et</option><option value="gift">Kaynak gönder</option><option value="surrender">Teslim ol</option><option value="independence">Bağımsızlık ilan et</option></select><div class="row"><select id="dipres">${Object.keys(R).map(k=>`<option value="${k}">${R[k]}</option>`)}</select><input id="dipamt" type="number" value="10"></div><p id="preview"></p><button class="wide" id="senddip">Komutu gönder</button>`;
