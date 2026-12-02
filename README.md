@@ -1,28 +1,21 @@
-# Ülke Fetih Etmece v3.0
-
-Bu sürüm, konuşmada tasarlanan oyunun daha kapsamlı tek oyunculu tarayıcı prototipidir.
+# Ülke Fetih Etmece — Ultimate
 
 ## Çalıştırma
-`index.html` dosyasını tarayıcıda açın. Ülke ayarlarını yapın ve haritada başlangıç bölgesine tıklayın. Kurulum veya ek kütüphane gerekmez.
+ZIP'i ayıkla ve `index.html` dosyasını Chrome/Edge'de aç. Ülke ayarlarını seç, sonra haritada başlangıç bölgesine tıkla. 10 komşu bölgeyle başlarsın. Rakip ülkeye tıkla; Diplomasi > Savaş ilan et; ardından sınırındaki rakip bölgeyi seçip Ordu > Saldır komutunu kullan.
 
-## Bu prototipte bulunan sistemler
-- Düzensiz çokgen bölgelerden oluşan çok kıtalı harita; gerçek ülke sınırları yok.
-- Ülke adı, para birimi, ülke rengi, bayrak rengi ve yönetim seçimi.
-- Başlangıçta 10 bölge; yerleşim, çiftlik, kışla ve asker.
-- 6 kaynak: demir, odun, altın, gümüş, zümrüt, petrol; başlangıç stokları ve takas oranları.
-- Yerleşim nüfus artışı, köy/şehir kapasitesi, çiftlik, fabrika ve iş gücü eşiği.
-- İnşaat: yerleşim, çiftlik, maden fabrikası, kışla, okul, ibadethane, yol.
-- Kara bölgesi fethetme ve ayrı yağma seçeneği; korunan yapıların korunması ve dünya suçu tepkisi için soyut seçenek.
-- Asker, paralı asker, tank, uçak, gemi ve taşıyıcı birimlerinin temel üretim temsili.
-- Kaynak ve dış ticaret komutları; hazır diplomasi metinleri.
-- Krallık, bakanlar, valilik yönetimi; geçişte 5 saniye üretim/inşaat duraklaması.
-- Himaye, haraç, ateşkes, dostluk, ittifak, koloni, savaş ve teslimiyet komutları.
-- Okul/araştırma tabanlı radar, hava savunması, sanayi ve para istikrarı seçenekleri.
-- Yüzey, maden ve su görünümleri; yakınlaştırma, hız, duraklatma.
-- Tarayıcıda yerel kayıt/yükleme.
+## Bu prototipte
+- Çok kıtalı, düzensiz çokgen bölgelerden oluşan özgün strateji haritası; tıklanabilir ülke ve bölgeler.
+- Ülke adı, para birimi, renk, bayrak rengi ve krallık/bakanlar/valilik yönetimi.
+- 10 bölgeyle başlangıç; yerleşim, çiftlik, kışla, okul ve ibadethane.
+- Altı kaynak, başlangıç stokları, takas oranları, maden fabrikaları, kaynak haritası.
+- Nüfus artışı, köy/şehir kapasitesi, çiftlik, vergi, yollar ve üretim.
+- Asker, paralı asker, tank, uçak, gemi ve taşıyıcı birimlerinin temel üretimi.
+- Savaş ilanı, sınır saldırısı, savunma, bölge ele geçirme ve ülkeyi haritadan silme.
+- Dostluk, ittifak, ticaret, ateşkes, haraç, himaye, koloni, teslimiyet ve bağımsızlık komutları.
+- Bağlı vilayetlerde %10 gelir aktarımı ve temel ihtiyaç yardımı için temel simülasyon.
+- Yönetim değişiminde 5 saniye üretim/inşaat duraklaması.
+- Araştırma, siyasi/kaynak/ticaret görünümleri, hız, duraklatma ve yerel kayıt/yükleme.
 
-## Henüz tamamlanmayan / sonraki geliştirme aşamaları
-Bu dosya tam çevrim içi oyun değildir; çevrim içi 2–6 oyuncu, oda kodu, sunucu, gerçek oyuncu bağlantısı, takım arkadaşının devralması ve kalıcı çok oyunculu dünya için sunucu altyapısı gerekir.
-Harita şu anda gerçek dünya kıtalarının birebir coğrafi verisi değildir; kurgusal, organik kıta biçimli bir prototiptir.
-Ayrıntılı gemi rotaları, gerçek zamanlı filo komutları, yakıt tüketiminin tüm oranları, deniz petrol arama, mayın ve özel askerî ürünlerin tüm ayrıntıları, gerçek döviz piyasası modeli, tam bağlı vilayet/koloni yönetimi, isyan ve bağımsızlık savaşları, gelişmiş bot stratejisi ve tüm diplomatik kabul/ret sonuçları sonraki sürümlerde tamamlanacaktır.
-Bazı diplomasi ve ticaret eylemleri şu an arayüz/temel prototip seviyesindedir; gerçek çok oyunculu müzakere simülasyonu değildir.
+## Dürüst kapsam notu
+Bu, en kapsamlı tek dosyalı oynanabilir prototiptir; tüm tasarım ayrıntıları tamamlanmış nihai oyun değildir. Harita Front Wars'tan kopyalanmış değildir; aynı türde tıklanabilir, renkli ve düzensiz çokgenli ülke/bölge strateji haritası yaklaşımını kullanan özgün bir haritadır. Gerçek dünya kıyı çizgileri henüz birebir coğrafi veri değildir.
+Çevrim içi 2–6 oyuncu, oda kodu, takım sistemi, oyuncu devralma ve gerçek zamanlı ağ senkronizasyonu sunucu/backend gerektirir ve bu ZIP'e dahil değildir. Ayrıntılı filo rotaları, petrol arama, tüm yakıt oranları, mayın/özel askerî ürünler, gelişmiş yağma ve dünya suçu, tüm göç istisnaları, tam bağlı vilayet emir sistemi, gerçekçi döviz piyasası ve gelişmiş bot diplomasisi sonraki geliştirme aşamalarıdır. Bazı ticaret ve diplomasi sonuçları prototip düzeyinde basitleştirilmiştir.
