@@ -9,7 +9,7 @@
 <label>Rakip zorluğu</label><select id="difficulty"><option value="normal">Normal</option><option value="easy">Barışçıl</option><option value="hard">Zor</option></select>
 <div class="notice">Bu sürüm kapsamlı tek oyunculu prototiptir. Gerçek çevrim içi çok oyunculu için ayrıca sunucu gerekir.</div><button class="primary wide" id="start">Haritaya geç</button></div></div>
 <header><div><h1>⚔ Ülke Fetih Etmece <span class="muted">ULTIMATE</span></h1><div id="identity" class="muted"></div></div><div class="stats" id="stats"></div><button id="pause">⏸ Duraklat</button><button id="speed">Hız 1×</button><button id="save">Kaydet</button><button id="load">Yükle</button></header>
-<main><section id="mapbox"><div class="tools"><button id="political">🗺 Siyasi</button><button id="resources">⛏ Kaynaklar</button><button id="tradeview">🚢 Ticaret</button><button id="zin">＋</button><button id="zout">－</button><button id="zreset">Sığdır</button></div><svg id="map" viewBox="0 0 1100 720"></svg></section>
+<main><section id="mapbox"><div class="tools"><button id="political">🗺 Siyasi</button><button id="resources">⛏ Kaynaklar</button><button id="tradeview">🚢 Ticaret</button><button id="zin">＋</button><button id="zout">－</button><button id="zreset">Sığdır</button></div><div id="maphint" style="position:absolute;bottom:9px;left:9px;background:#10202ee8;border:1px solid #8bb19a;border-radius:7px;padding:8px 10px;font-size:12px;pointer-events:none">Önce haritada bir kara vilayetine tıkla; ülken burada kurulacak.</div><svg id="map" viewBox="0 0 1100 720"></svg></section>
 <aside><div class="panel"><h2>📍 Seçili ülke / bölge</h2><div id="selection">Haritadan ülke seç.</div></div>
 <div class="panel"><div class="tabs" id="tabs"><button data-tab="country" class="on">Ülke</button><button data-tab="build">İnşaat</button><button data-tab="economy">Ekonomi</button><button data-tab="military">Ordu</button><button data-tab="diplomacy">Diplomasi</button><button data-tab="government">Yönetim</button><button data-tab="research">Araştırma</button><button data-tab="vassal">Vilayetler</button><button data-tab="world">Dünya</button></div><div id="content"></div></div>
 <div class="panel"><h2>📜 Olaylar</h2><div id="log"></div></div><div class="panel"><h2>🏆 Dünya nüfuzu</h2><div id="victory"></div></div></aside></main>
@@ -66,7 +66,7 @@ function placeBots(){
     const q=[best],cluster=[best],seen=new Set([best.id]);
     while(q.length&&cluster.length<8){
       const a=q.shift();
-      const nearTiles=available.filter(b=>!seen.has(b.id)&&Math.hypot(a.x-b.x,a.y-b.y)<43)
+      const nearTiles=available.filter(b=>b.owner===0&&!seen.has(b.id)&&Math.hypot(a.x-b.x,a.y-b.y)<43)
         .sort((x,y)=>Math.hypot(x.x-best.x,x.y-best.y)-Math.hypot(y.x-best.x,y.y-best.y));
       for(const b of nearTiles){if(cluster.length>=8)break;seen.add(b.id);cluster.push(b);q.push(b)}
     }
@@ -78,7 +78,7 @@ function placeBots(){
 }
 function C(id){return id===1?S:countries.find(c=>c.id===id)}function own(id=1){return tiles.filter(t=>t.owner===id)}function near(a,b){return Math.hypot(a.x-b.x,a.y-b.y)<57}function log(m){S.log.unshift("Gün "+S.day+": "+m);S.log=S.log.slice(0,60);$("log").innerHTML=S.log.map(x=>"<div>• "+x+"</div>").join("")}
 function toast(m){let e=document.createElement("div");e.textContent=m;e.style="position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:20;background:#243e52;border:1px solid #e9c46a;border-radius:7px;padding:10px";document.body.append(e);setTimeout(()=>e.remove(),2200)}
-function start(){S.name=$("name").value||"Yeni Ülke";S.currency=$("currency").value||"Para";S.color=$("color").value;S.flag=$("flag").value;S.gov=$("gov").value;S.difficulty=$("difficulty").value;S.started=true;$("setup").style.display="none";render();toast("Önce kendi ülkene başlamak istediğin boş kara bölgesini seç.")}
+function start(){S.name=$("name").value||"Yeni Ülke";S.currency=$("currency").value||"Para";S.color=$("color").value;S.flag=$("flag").value;S.gov=$("gov").value;S.difficulty=$("difficulty").value;S.started=true;$("setup").style.display="none";render();toast("HARİTADA BİR KARA BÖLGESİNE TIKLA: ÜLKEN ORADA KURULACAK.")}
 function beginAt(t){
   let q=[t],ids=new Set([t.id]);
   while(q.length&&ids.size<10){
@@ -96,6 +96,17 @@ function beginAt(t){
   render();
 }
 function select(t){if(!S.started){beginAt(t);return}S.region=t.id;S.selected=t.owner;render()}
+svg.addEventListener("click",ev=>{
+  if(!S.started)return;
+  const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
+  const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  let nearest=null,dist=Infinity;
+  for(const t of tiles){const d=Math.hypot(t.x-p.x,t.y-p.y);if(d<dist){dist=d;nearest=t}}
+  if(nearest&&dist<34){
+    if(own().length===0)beginAt(nearest);
+    else {S.region=nearest.id;S.selected=nearest.owner;render()}
+  }
+});
 function draw(){svg.innerHTML="";
 let bg=document.createElementNS(NS,"rect");bg.setAttribute("width",1100);bg.setAttribute("height",720);bg.setAttribute("fill","#0c3043");svg.append(bg);
 for(let i=0;i<28;i++){let w=document.createElementNS(NS,"path"),y=i*27;w.setAttribute("d",`M0 ${y} Q230 ${y-15} 500 ${y+3} T1100 ${y-2}`);w.setAttribute("stroke","#24516a");w.setAttribute("opacity",".42");w.setAttribute("fill","none");svg.append(w)}

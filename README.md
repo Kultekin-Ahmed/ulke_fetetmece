@@ -1,18 +1,9 @@
-# Ülke Fetih Etmece — Harita ve Yerleşim Güncellemesi
+# Ülke Fetih Etmece — Tıklama ve Başlangıç Düzeltmesi
 
-## Kurulum
-ZIP'i ayıkla ve `index.html` dosyasını Chrome veya Edge ile aç.
+1. `index.html` dosyasını Chrome veya Edge'de aç.
+2. Başlangıç ekranında ülke ayarlarını seçip Haritaya geç'e bas.
+3. Haritanın üzerindeki herhangi bir kara vilayetine tıkla. Ülken seçtiğin noktada kurulacak.
+4. Bot ülkeler senin başlangıç yerin seçildikten sonra yerleşir.
+5. Kendi vilayetine tıkla, İnşaat sekmesinden bina seç.
 
-## Yeni sürümde
-- Daha sık bölgelere ayrılmış, kıtaları ve adaları daha belirgin, çokgen vilayetlerden oluşan özgün strateji haritası.
-- Oyun başlarken önce oyuncu ülke adını, para birimini, rengini ve yönetim şeklini belirler.
-- Ardından oyuncu haritada kendi başlangıç bölgesini seçer ve 10 komşu bölgeyle ülkesini kurar.
-- Bot ülkeler ancak oyuncu kendi başlangıç yerini seçtikten sonra haritada otomatik yerleşir.
-- Oyuncu kendi sahip olduğu herhangi bir vilayeti seçip İnşaat sekmesinden yapı kurabilir.
-- Mevcut ekonomi, nüfus, diplomasi, savaş, vilayet ve kaynak sistemleri korunmuştur.
-
-## Harita notu
-Harita Front Wars'un birebir kopyası değildir. Aynı türde renkli, tıklanabilir, çokgen vilayetlerden oluşan strateji haritası hissini hedefleyen özgün bir çizimdir. Oyunun haritası daha da geliştirilebilir; gerçek coğrafya kıyı verileri ve gelişmiş görsel varlıklar henüz eklenmemiştir.
-
-## Henüz olmayanlar
-Gerçek çevrim içi çok oyunculu, oda kodu ve takım sistemi için sunucu gerekir. Bazı askerî, diplomatik ve ekonomik mekanikler prototip düzeyindedir.
+Bu güncelleme haritaya tıklama algılamasını SVG koordinatları üzerinden ekler ve botların oyuncunun vilayetlerini yanlışlıkla ele geçirmesini önler. Harita görselleri hâlâ özgün prototip çizimleridir; Front Wars'un birebir görsel kalitesinde değildir.
